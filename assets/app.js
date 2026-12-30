@@ -1,8 +1,11 @@
 (function(){
 const base=document.currentScript.dataset.base,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,lang=document.documentElement.lang,TT=window.TX||{},$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
 U=lang==='uk';T={...TXT[lang]};D={lang};eN=[];eU=[];const LONG=T.lines,SHORT=U?['Буду за 20 хвилин, вибач']:['20 minutes away, sorry'];
-const vid=document.createElement('video');Object.assign(vid,{muted:true,loop:true,playsInline:true,preload:'auto',src:base+'video/orb.mp4'});vid.setAttribute('playsinline','');const still=new Image();still.src=base+'img/orb-480.webp';
-orbSrc=()=>vid.readyState>=2&&!vid.paused?vid:still.complete&&still.naturalWidth?still:null;if(!calm){const go=()=>vid.play().catch(()=>{});go();addEventListener('pointerdown',go,{once:true})}
+let vid;const still=new Image();still.src=base+'img/orb-480.webp';
+orbSrc=()=>{
+ if(!calm&&!vid){vid=document.createElement('video');Object.assign(vid,{muted:true,loop:true,playsInline:true,src:base+'video/orb.mp4'});const go=()=>vid.play().catch(()=>{});go();addEventListener('pointerdown',go,{once:true})}
+ return vid&&vid.readyState>=2&&!vid.paused?vid:still.complete&&still.naturalWidth?still:null
+};
 const get=(k,u)=>new Promise(r=>{const i=new Image();i.onload=()=>{A[k]=i;r()};i.onerror=r;i.src=base+'img/'+u});
 const now=()=>performance.now()/1000,P={x:.4,y:.45};addEventListener('pointermove',e=>{P.x=e.clientX/innerWidth;P.y=e.clientY/innerHeight});
 const lk=(k=.3)=>[(P.x-.5)*k,(P.y-.5)*k],wh=()=>{g.fillStyle=C.milk;g.fillRect(0,0,960,600)};
@@ -67,7 +70,7 @@ Promise.all([document.fonts.load('700 40px Fixel','Ввvd'),...(L.some(l=>l.n===
 /* відео: мініатюри вмикають великий програвач */
 const big=$('.main video');if(big)$$('.side [data-v]').forEach(b=>b.addEventListener('click',()=>{$$('.side [data-v]').forEach(x=>x.classList.toggle('on',x===b));big.poster=base+`img/v-${b.dataset.v}-${lang}.webp`;big.src=`${base}video/${b.dataset.v}-${lang}.mp4`;big.play().catch(()=>{});if(innerWidth<=860)big.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}));
 /* повідомлення для Claude */
-$$('.cmd').forEach(c=>{const b=$('[data-copy]',c),s=$('.say',c);if(!b)return;b.addEventListener('click',async()=>{const v=b.dataset.copy;try{await navigator.clipboard.writeText(v)}catch{const x=document.createElement('textarea');x.value=v;document.body.append(x);x.select();document.execCommand('copy');x.remove()}s.textContent=TT.copied;clearTimeout(s.t);s.t=setTimeout(()=>s.textContent='',4000)})});
+$$('.cmd').forEach(c=>{const b=$('[data-copy]',c),s=$('.say',c);if(!b)return;b.addEventListener('click',async()=>{const v=b.hasAttribute('data-page')?location.origin+location.pathname:b.dataset.copy;try{await navigator.clipboard.writeText(v)}catch{const x=document.createElement('textarea');x.value=v;document.body.append(x);x.select();const ok=document.execCommand('copy');x.remove();if(!ok){s.textContent=v;return}}s.textContent=TT.copied;clearTimeout(s.t);s.t=setTimeout(()=>s.textContent='',4000)})});
 /* фрази */
 const ans=$('.ans'),yn=$('.yn');if(ans){let tm,mus;const put=s=>{ans.textContent=s},btns=$$('[data-act]');
  const mb=$('[data-act=music]');mb.dataset.t=$('span',mb).textContent;
